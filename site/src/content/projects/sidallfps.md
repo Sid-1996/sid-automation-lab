@@ -3,8 +3,8 @@ slug: sidallfps
 title: "通用壓槍腳本（SidAllFPS）"
 shortTitle: "通用壓槍腳本 SidAllFPS"
 order: 2
-version: "1.2.0"
-releaseDate: "2026-11-08"
+version: "1.2.1"
+releaseDate: "2026-11-09"
 license: commercial
 licenseLabel: "商業授權 · 不公開源碼"
 stack: ["c#", "wpf", ".net 10 x64"]
@@ -14,11 +14,11 @@ categoryLabel: "後座力補償"
 summary: "FPS 後座力補償：自訂槍械壓槍數據、力道／間隔微調；14 天免費試用僅限 3 組槍械預設。"
 commercial: true
 external: false
-downloadUrl: "https://github.com/Sid-1996/Sid-gun/releases/download/v1.2.0/SidAllFPS-v1.2.0.zip"
+downloadUrl: "https://github.com/Sid-1996/Sid-gun/releases/download/v1.2.1/SidAllFPS-v1.2.1.zip"
 downloadLabel: "下載正式版 zip"
 links:
-  - label: "試用版 v1.2.0-trial"
-    url: "https://github.com/Sid-1996/Sid-gun/releases/download/v1.2.0-trial/SidAllFPS.Trial-v1.2.0.zip"
+  - label: "試用版 v1.2.2-trial"
+    url: "https://github.com/Sid-1996/Sid-gun/releases/download/v1.2.2-trial/SidAllFPS.Trial-v1.2.2.zip"
     kind: release
   - label: "購買授權"
     url: "https://sid-1996.github.io/sid-automation-lab/sidpayfor.html"
@@ -39,8 +39,8 @@ requirements:
   - ".NET 10 Desktop Runtime（x64）"
   - "解壓後以系統管理員身分執行"
 install:
-  - "試用：下載 SidAllFPS.Trial-v1.2.0.zip，解壓後執行 SidAllFPS.Trial.exe（14 天、僅限 3 組槍械預設）"
-  - "正式版：下載 SidAllFPS-v1.2.0.zip，解壓後執行 SidAllFPS.Wpf.exe"
+  - "試用：下載 SidAllFPS.Trial-v1.2.2.zip，解壓後執行 SidAllFPS.Trial.exe（14 天、僅限 3 組槍械預設）"
+  - "正式版：下載 SidAllFPS-v1.2.1.zip，解壓後執行 SidAllFPS.Wpf.exe"
   - "兩者皆需以系統管理員身分執行，並安裝 .NET 10 Desktop Runtime (x64)"
 notes:
   - "商業授權專案，不公開源碼；14 天試用版功能與正式版一致，但僅開放 3 組槍械預設。"
@@ -49,7 +49,7 @@ motif: "III"
 screenshots:
   - src: "/images/recoil-v120-basic-dark.png"
     alt: "SidAllFPS v1.2.0 主畫面官方截圖：深色介面與壓槍基本設定"
-    caption: "官方截圖 · SidAllFPS v1.2.0 主畫面（現行版）"
+    caption: "官方截圖 · SidAllFPS v1.2.0 主畫面（介面截圖為 v1.2.0 版面）"
     width: 960
     height: 1061
   - src: "/images/recoil-v120-weapon-dark.png"
@@ -74,7 +74,7 @@ screenshots:
     height: 641
 ---
 
-SidAllFPS 是本站唯一的商業項目，v1.2.0 起已由 AutoHotkey 完全改寫為 C#（WPF）。
+SidAllFPS 是本站唯一的商業項目，v1.2.0 起已由 AutoHotkey 完全改寫為 C#（WPF）；現行正式版 v1.2.1 修正 F12 可能無法關閉工具的問題並新增系統匣圖示，試用版為 v1.2.2-trial。
 舊版 AHK 的設定檔格式實際沿用，因此從舊版升級的玩家的設定不會失效。
 
 官方介面截圖中的「槍械管理」頁明確標示管理 9 組槍械預設，

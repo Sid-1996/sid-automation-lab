@@ -3,15 +3,15 @@ slug: poe2-toolbox
 title: 《流亡黯道 2》工具箱
 shortTitle: 流亡黯道 2 工具箱
 order: 1
-version: "1.4.0"
-releaseDate: "2026-11-05"
+version: "1.4.1"
+releaseDate: "2026-11-17"
 license: open
 licenseLabel: "公開源碼 · AGPL-3.0"
 stack: ["python 3.13", "pyside6", "opencv"]
 techs: ["python"]
 category: battle
 categoryLabel: "戰鬥與生存輔助"
-summary: "血量監控、自動喝藥、自動拾取 —— 把戰鬥中重複查看血量與喝藥的操作交給半自動工具。"
+summary: "血量監控、自動喝藥、技能連段與清包 —— 把戰鬥中重複查看血量與喝藥的操作交給半自動工具。"
 commercial: false
 external: false
 downloadUrl: "https://github.com/Sid-1996/PathofExile-Sid-GameTools_HealthMonitor/releases"
@@ -27,6 +27,12 @@ features:
     detail: "血量低於門檻時自動補飲，不必在戰鬥中分神盯著血條。"
   - title: "快速取物"
     detail: "F6 一鍵取出倉庫常用通貨，省掉每次回城翻找的步驟。"
+  - title: "技能連段與計時器"
+    detail: "自訂技能施放序列與延遲，技能計時器支援組合鍵，減少重複按鍵操作。"
+  - title: "清包與自動連點"
+    detail: "F3 一鍵清包、F6 固定點拾取；Ctrl + 左鍵切換自動連點。"
+  - title: "背景截圖分析"
+    detail: "視窗被遮擋時仍可持續分析畫面，輸入只在遊戲位於前景時送出。"
   - title: "全域暫停"
     detail: "F9 隨時切換暫停狀態，任何時刻都能立刻交回操作權。"
 requirements:
@@ -43,8 +49,8 @@ motif: "II"
 screenshots: []
 ---
 
-《流亡黯道 2》工具箱是本站目前版本最新的專案（v1.4.0，2026-11-05 釋出）。
-它把戰鬥中最容易疲勞的三件事 —— 看血量、喝藥、回城翻倉庫 —— 交給工具處理，
+《流亡黯道 2》工具箱是本站持續維護的專案之一，現行版本 v1.4.1（2026-11-17 釋出）。
+它把戰鬥中最容易疲勞的事 —— 看血量、喝藥、技能連段、回城清包 —— 交給工具處理，
 玩家仍然保留走位與戰術判斷。
 
 技術上採 Python 3.13 + PySide6 打造介面，OpenCV 負責畫面比對；
