@@ -1,11 +1,12 @@
 ---
-// HealthDemo.astro —— HealthMonitor 血量監控互動模擬（純前端原型）
-// 模擬：畫面像素取樣 → 血量百分比 → 低於門檻觸發喝藥按鍵
+// HealthDemo.astro —— 血魔監控的簡化模擬（純前端示範）
+// 只重現「低於門檻 → 觸發 → 冷卻」的決策；不截圖、不讀遊戲畫面、不送出按鍵。
+// 實際工具以 WGC 截取指定區域，HSV 判斷血球／魔球填充高度，並支援多門檻與冷卻設定。
 ---
 
 <div class="hd" data-health-demo>
   <div class="hd__bar">
-    <span class="mono">healthmonitor · live simulation</span>
+    <span class="mono">healthmonitor · simplified simulation</span>
     <span class="hd__status mono" data-hd-status><i aria-hidden="true"></i>MONITORING</span>
   </div>
 
@@ -17,13 +18,13 @@
 
     <div class="hd__side">
       <div class="hd__row mono"><span>HP</span><strong data-hd-hp>100%</strong></div>
-      <div class="hd__track" role="img" aria-label="模擬血條">
+      <div class="hd__track" role="img" aria-label="模擬血量填充">
         <div class="hd__fill" data-hd-fill></div>
         <div class="hd__threshold" data-hd-threshold-line></div>
       </div>
       <div class="hd__row mono hd__row--dim">
         <span>threshold <b data-hd-threshold-label>45%</b></span>
-        <span data-hd-sample>pixel sample · ok</span>
+        <span data-hd-sample>simulated readings · no capture</span>
       </div>
 
       <div class="hd__keys" aria-hidden="true">
@@ -45,7 +46,7 @@
   </div>
 
   <ol class="hd__log mono" data-hd-log aria-live="polite">
-    <li><span>boot</span> pixel region locked · client-area coords</li>
+    <li><span>boot</span> simulation only · no screen capture, no key input</li>
   </ol>
 </div>
 
@@ -66,18 +67,44 @@
   .hd__stage { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-6); padding: var(--sp-6); align-items: center; }
   .hd__orb {
     position: relative; width: 148px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-    border: 2px solid var(--line-strong); background: radial-gradient(circle at 35% 25%, #26313d, #0a0e13 70%);
-    box-shadow: inset 0 0 34px rgba(0,0,0,.75), 0 0 0 6px rgba(74,227,176,.04);
-    justify-self: center;
+    border: 2px solid var(--line-strong); background: radial-gradient(circle at 50% 38%, #2b2226, #0a0e13 72%);
+    box-shadow: inset 0 1px 0 var(--gloss-top), inset 0 12px 16px -10px rgba(255,190,170,.20), inset 0 0 34px rgba(0,0,0,.75), 0 0 0 6px rgba(74,227,176,.04);
+    justify-self: center; transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+  }
+  /* gloss（參照 PoE Life/Mana Orb 素材）：玻璃面暗角＋頂部 rim 光；
+     亮度中心在球心、非左上硬式高光點 */
+  .hd__orb::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 46%, transparent 54%, rgba(24,2,4,.38) 84%, rgba(6,0,1,.66) 100%),
+      radial-gradient(ellipse 62% 26% at 50% 5%, rgba(255,220,205,.17), transparent 70%);
+  }
+  /* gloss：觸發時血球 rim 光轉紅並外發光（JS 在 render 時切換 .is-alert） */
+  .hd.is-alert .hd__orb {
+    border-color: #ff6b6b;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 34px rgba(0,0,0,.6), var(--glow-danger);
   }
   .hd__orb-fill {
     position: absolute; inset-inline: 0; bottom: 0; height: 100%;
-    background: linear-gradient(180deg, #ff8a7a, #d93b3b 55%, #8f1d24);
-    transition: height .55s var(--ease);
+    /* gloss：球心漫射亮＋底部沉澱暗（PoE 血球的光場走向） */
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,140,120,.50), transparent 56%),
+      linear-gradient(180deg, #ff8a7a, #d93b3b 55%, #8f1d24);
+    transition: height .55s var(--ease), filter var(--dur-base) var(--ease);
   }
+  .hd.is-alert .hd__orb-fill { filter: brightness(1.18) saturate(1.25); }
   .hd__orb-fill::before {
     content: ""; position: absolute; inset: -12px -30% auto; height: 22px; border-radius: 50%;
     background: rgba(255,255,255,.28); animation: hd-wave 2.6s ease-in-out infinite alternate;
+  }
+  /* gloss：血水雲霧紋理（多團柔邊深淺斑，CSS 重現素材的霧狀質地） */
+  .hd__orb-fill::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,170,150,.22), transparent 52%),
+      radial-gradient(circle at 28% 72%, rgba(90,6,10,.32), transparent 48%),
+      radial-gradient(circle at 74% 66%, rgba(255,110,95,.16), transparent 44%),
+      radial-gradient(circle at 62% 26%, rgba(140,12,16,.22), transparent 42%);
   }
   @keyframes hd-wave { from { transform: translateX(-8px) rotate(-2deg); } to { transform: translateX(8px) rotate(2deg); } }
   .hd__orb-num {
@@ -147,12 +174,13 @@
       fill.style.width = v + '%'; orb.style.height = v + '%';
       num.textContent = v; hpLabel.textContent = v + '%';
       status.classList.toggle('is-alert', v <= threshold);
+      root.classList.toggle('is-alert', v <= threshold);
       status.lastChild.textContent = v <= threshold ? 'TRIGGERED' : 'MONITORING';
     };
     const pressKey = () => {
       const key = root.querySelector('[data-hd-key="1"]');
       key.classList.add('is-pressed');
-      note.textContent = 'SendInput → key 1 (flask)';
+      note.textContent = 'simulated trigger → key 1 · cooldown';
       setTimeout(() => key.classList.remove('is-pressed'), 420);
     };
     const check = () => {
@@ -160,10 +188,10 @@
       if (hp <= threshold && !cooldown) {
         cooldown = true;
         pressKey();
-        say('trigger', `hp ${Math.round(hp)}% ≤ ${threshold}% → flask key sent`, true);
+        say('trigger', `hp ${Math.round(hp)}% ≤ ${threshold}% → simulated trigger · key 1`, true);
         setTimeout(() => {
           hp = Math.min(100, hp + 42);
-          say('recover', `flask applied · hp back to ${Math.round(hp)}%`);
+          say('recover', `simulated recovery · hp ${Math.round(hp)}%`);
           render();
           setTimeout(() => { cooldown = false; }, 900);
         }, 650);
@@ -171,7 +199,7 @@
     };
     const hit = (amount) => {
       hp = Math.max(8, hp - amount);
-      say('sample', `damage detected · hp ${Math.round(hp)}%`);
+      say('sample', `simulated damage · hp ${Math.round(hp)}%`);
       check();
     };
     const schedule = () => {

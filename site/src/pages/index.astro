@@ -14,7 +14,10 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.slice(0, 3);
+// 精選顯示順序與全站 order 解耦：壓槍在全站排最後，但精選列也保留並排最後
+const featuredIds = ['poe2-toolbox', 'aethergazer-semiauto', 'ocr-trigger-clicker', 'sidallfps'];
+const featured = featuredIds.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
+const openCount = projects.filter((p) => p.data.license !== 'commercial').length;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -51,7 +54,7 @@ const jsonLd = {
         <div class="hero__rule" aria-hidden="true"></div>
         <p class="hero__lede">
           一邊學習、一邊打造以<strong>圖像辨識</strong>與<strong>模擬輸入</strong>為核心的半自動減負工具。
-          六個公開專案，每個都寫明它能幫忙做什麼、用的技術，以及該到哪裡取得。
+          {projects.length} 個公開專案，每個都寫明它能幫忙做什麼、用的技術，以及該到哪裡取得。
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href={u('/projects.html')}>
@@ -60,7 +63,7 @@ const jsonLd = {
           <a class="btn btn--ghost" href="#principle">開發理念</a>
         </div>
         <dl class="hero__readout">
-          <div><dt class="mono">公開專案</dt><dd class="mono">06</dd></div>
+          <div><dt class="mono">公開專案</dt><dd class="mono">{String(projects.length).padStart(2, '0')}</dd></div>
           <div><dt class="mono">技術領域</dt><dd class="mono">AHK / PY / C#</dd></div>
           <div><dt class="mono">授權模式</dt><dd class="mono">OSS + 商業</dd></div>
         </dl>
@@ -79,7 +82,7 @@ const jsonLd = {
         <p class="section__eyebrow">featured modules</p>
         <h2 class="section__title">精選專案</h2>
         <p class="section__lede">
-          三個最能代表本站技術取向的專案。全部六個專案與版本、授權、下載入口都在專案頁。
+          四個最能代表本站技術取向的專案。全部 {projects.length} 個專案與版本、授權、下載入口都在專案頁。
         </p>
       </header>
 
@@ -100,10 +103,13 @@ const jsonLd = {
     <div class="shell">
       <header class="section__head" data-reveal>
         <p class="section__eyebrow">interactive demo</p>
-        <h2 class="section__title">工具不是截圖，是活的</h2>
+        <h2 class="section__title">血量低於門檻時，工具做什麼？</h2>
         <p class="section__lede">
-          HealthMonitor 的核心邏輯直接在瀏覽器裡跑：取樣血條像素、換算百分比、低於門檻就送出喝藥按鍵。
-          拉動門檻、按下模擬受擊，看它怎麼反應。
+          《流亡黯道》工具箱的血魔監控用 Windows Graphics Capture 截取遊戲視窗的指定區域
+          （視窗被遮擋也能分析，但只有遊戲在前景才會送出按鍵），再以 HSV 色彩判斷血球與魔球
+          由下往上的填充高度、換算百分比，依多組門檻、按鍵與冷卻設定觸發補給。
+          下面是簡化模擬：不讀畫面、不送按鍵到遊戲，只重現「低於門檻→觸發→冷卻」的決策。
+          拉動門檻或按下模擬受擊即可試。
         </p>
       </header>
       <div data-reveal><HealthDemo /></div>
@@ -201,7 +207,7 @@ const jsonLd = {
             如果這些 Automation / OCR 研究專案對你有幫助，歡迎支持後續開發與維護。
           </p>
           <p class="lede">
-            六個公開專案中，五個為公開授權、免費取用。贊助不是使用條件，而是你覺得這些工具值得被繼續維護下去。
+            {projects.length} 個公開專案中，{openCount} 個為公開授權、免費取用。贊助不是使用條件，而是你覺得這些工具值得被繼續維護下去。
           </p>
           <div class="sup__actions">
             <a class="btn btn--primary" href={u('/sponsor.html')}>
@@ -463,11 +469,22 @@ const jsonLd = {
     gap: var(--bw); background: var(--line); border: var(--bw) solid var(--line);
   }
   .ct__card {
+    position: relative; overflow: hidden;
     background: var(--panel); padding: var(--sp-5);
     display: flex; flex-direction: column; gap: var(--sp-2);
-    text-decoration: none; transition: background var(--dur-fast) var(--ease);
+    text-decoration: none; transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-base) var(--ease);
   }
-  .ct__card:hover { background: var(--panel-2); }
+  /* gloss：與專案列同源的雙層 spotlight（tilt JS 已寫入 --mx/--my） */
+  .ct__card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background:
+      radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.10), transparent 70%),
+      radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(74,227,176,.13), transparent 65%);
+    transition: opacity var(--dur-base) var(--ease);
+  }
+  .ct__card:hover::before { opacity: 1; }
+  .ct__card > * { position: relative; }
+  .ct__card:hover { background: var(--panel-2); box-shadow: inset 0 1px 0 var(--gloss-top), var(--glow-signal); }
   .ct__kind {
     font-size: var(--fs-3xs); letter-spacing: var(--tracking-mono);
     text-transform: uppercase; color: var(--signal-dim);

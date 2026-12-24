@@ -2,7 +2,7 @@
 slug: browndust2-music-assist
 title: "《棕色塵埃 2》音遊助手"
 shortTitle: "棕色塵埃 2 音遊助手"
-order: 4
+order: 3
 version: "1.0.2"
 releaseDate: "2026-06-08"
 license: open

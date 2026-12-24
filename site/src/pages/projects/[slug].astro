@@ -30,7 +30,7 @@ const jsonLd = {
   '@type': 'SoftwareApplication',
   name: d.title,
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Windows',
+  operatingSystem: d.techs.includes('web') ? 'Chrome / Edge (MV3)' : 'Windows',
   description: d.summary,
   softwareVersion: d.version || undefined,
   ...(d.license === 'commercial' ? {} : { license: d.licenseLabel }),

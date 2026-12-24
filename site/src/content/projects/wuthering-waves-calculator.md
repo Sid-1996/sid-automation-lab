@@ -2,7 +2,7 @@
 slug: wuthering-waves-calculator
 title: "《鳴潮》素材計算器"
 shortTitle: "鳴潮 素材計算器"
-order: 6
+order: 5
 version: ""
 releaseDate: "2026-07-29"
 license: open
@@ -45,7 +45,7 @@ motif: "VII"
 screenshots: []
 ---
 
-《鳴潮》素材計算器是六個專案中唯一的純 Web 工具，不需要安裝也不需要登入。
+《鳴潮》素材計算器是本站的純 Web 工具之一，不需要安裝也不需要登入。
 
 它解決的是養成規劃問題：把有限的素材與體力投入最能提升角色的合成路徑上。
 輸入目標之後，工具會算出各項素材的需求量並分析可行的合成順序。

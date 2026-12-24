@@ -24,7 +24,7 @@ const projects = defineCollection({
     /** 技術篩選用的正規化鍵（python / ahk / csharp / web） */
     techs: z.array(z.enum(['python', 'ahk', 'csharp', 'web'])),
     /** 需求分類，對應列表頁篩選 */
-    category: z.enum(['battle', 'music', 'recoil', 'repeat', 'resource']),
+    category: z.enum(['battle', 'music', 'recoil', 'repeat', 'resource', 'puzzle', 'utility']),
     categoryLabel: z.string(),
     /** 一句話任務描述 */
     summary: z.string(),

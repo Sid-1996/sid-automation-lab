@@ -52,6 +52,8 @@ const categories = [
   { key: 'recoil', label: '後座力補償' },
   { key: 'repeat', label: '重複作業自動化' },
   { key: 'resource', label: '素材計算' },
+  { key: 'puzzle', label: '益智遊戲輔助' },
+  { key: 'utility', label: '日常工具' },
 ];
 
 const techs = ['python', 'ahk', 'csharp', 'web'];
@@ -73,7 +75,7 @@ const jsonLd = {
 
 <BaseLayout
   title="專案目錄 — Sid Automation Lab"
-  description="Sid Automation Lab 的公開專案目錄：六個自動化工具的版本、技術棧、授權狀態與下載入口，涵蓋 OCR 觸發點擊、壓槍腳本、流亡黯道 2 工具箱等。"
+  description={`Sid Automation Lab 的公開專案目錄：${projects.length} 個自動化工具的版本、技術棧、授權狀態與下載入口，涵蓋 OCR 觸發點擊、壓槍腳本、流亡黯道 2 工具箱等。`}
   path="projects.html"
   navKey="projects"
   og="/images/og-projects.png"
@@ -86,7 +88,7 @@ const jsonLd = {
       <p class="ph__eyebrow mono">module index</p>
       <h1 class="ph__title">專案目錄</h1>
       <p class="ph__lede">
-        六個公開專案。以下標明每個專案的用途、技術棧、版本與授權狀態，
+        {projects.length} 個公開專案。以下標明每個專案的用途、技術棧、版本與授權狀態，
         以及該到哪裡取得。沒有填寫下載次數、使用者數或評分，因為站上並未公開這些數字。
       </p>
     </div>
@@ -136,7 +138,7 @@ const jsonLd = {
         </div>
       </div>
 
-      <p class="count mono" data-count aria-live="polite">顯示 6 / 6 個專案</p>
+      <p class="count mono" data-count aria-live="polite">顯示 {projects.length} / {projects.length} 個專案</p>
 
       <!-- 清單 -->
       <div class="plist" data-list>

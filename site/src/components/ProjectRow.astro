@@ -56,12 +56,16 @@ const href = u(`/projects/${project.id}.html`);
     transform-style: preserve-3d;
     will-change: transform;
   }
+  /* gloss：雙層 spotlight——緊緻高光點疊在大範圍訊號色暈之上，跟隨 --mx/--my */
   .prow::before {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--signal-fade), transparent 65%);
+    background:
+      radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.09), transparent 70%),
+      radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(74,227,176,.14), transparent 65%);
     transition: opacity var(--dur-base) var(--ease);
   }
   .prow:hover::before { opacity: 1; }
+  .prow:hover { box-shadow: inset 0 1px 0 var(--gloss-top); }
   .prow:hover .prow__idx { color: var(--signal); }
   .prow__idx { transition: color var(--dur-fast) var(--ease); }
   .prow__idx { color: var(--ink-3); font-size: var(--fs-sm); padding-top: 2px; }

@@ -2,7 +2,7 @@
 slug: aethergazer-semiauto
 title: "《深空之眼》半自動腳本"
 shortTitle: "深空之眼 半自動腳本"
-order: 3
+order: 2
 version: "1.1.2"
 releaseDate: "2026-06-11"
 license: open
