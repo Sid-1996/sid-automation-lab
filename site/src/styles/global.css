@@ -222,6 +222,15 @@ button { font: inherit; color: inherit; }
 }
 .footer__nav a:hover { color: var(--signal); }
 
+/* ---------- 捲動進場（JS 加上 .is-in；無 JS 時內容直接可見） ---------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1023px) {
   :root { --shell-pad: 24px; }

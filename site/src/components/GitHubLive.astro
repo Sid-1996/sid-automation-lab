@@ -1,0 +1,75 @@
+---
+// GitHubLive.astro —— 瀏覽器端抓 GitHub 公開 API，失敗時保留靜態文案
+const repos = [
+  'PathofExile-Sid-GameTools_HealthMonitor',
+  'ocr-trigger-clicker',
+  'auto-loudness',
+  'sid-comfyui-simple-ui',
+];
+---
+
+<div class="gh" data-github-live>
+  <div class="gh__head mono">
+    <span>github · live signal</span>
+    <span data-gh-state>connecting…</span>
+  </div>
+  <div class="gh__grid">
+    {repos.map((name) => (
+      <a class="gh__card" href={`https://github.com/Sid-1996/${name}`} target="_blank" rel="noopener noreferrer" data-gh-repo={name}>
+        <span class="gh__name mono">{name}</span>
+        <span class="gh__meta mono">
+          <span data-gh-stars>★ —</span>
+          <span data-gh-updated>latest push · —</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .gh { border: var(--bw) solid var(--line); background: var(--panel); border-radius: var(--r-sm); overflow: hidden; }
+  .gh__head {
+    display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+    padding: var(--sp-3) var(--sp-4); background: var(--panel-2); border-bottom: var(--bw) solid var(--line);
+    font-size: var(--fs-3xs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--ink-3);
+  }
+  .gh__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bw); background: var(--line-soft); }
+  .gh__card {
+    display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4);
+    background: var(--panel); text-decoration: none; transition: background var(--dur-fast) var(--ease);
+  }
+  .gh__card:hover { background: var(--panel-2); }
+  .gh__name { color: var(--ink); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+  .gh__card:hover .gh__name { color: var(--signal); }
+  .gh__meta { display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; color: var(--ink-3); font-size: var(--fs-3xs); }
+  .gh__meta [data-gh-stars] { color: var(--amber); }
+  @media (max-width: 767px) { .gh__grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.querySelector('[data-github-live]');
+  if (root) {
+    const state = root.querySelector('[data-gh-state]');
+    const cards = [...root.querySelectorAll('[data-gh-repo]')];
+    const rel = (iso) => {
+      const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+      if (days === 0) return 'today';
+      if (days === 1) return 'yesterday';
+      if (days < 30) return `${days}d ago`;
+      return new Date(iso).toLocaleDateString('zh-TW');
+    };
+    Promise.allSettled(cards.map(async (card) => {
+      const name = card.getAttribute('data-gh-repo');
+      const res = await fetch(`https://api.github.com/repos/Sid-1996/${name}`, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      card.querySelector('[data-gh-stars]').textContent = `★ ${data.stargazers_count}`;
+      card.querySelector('[data-gh-updated]').textContent = `latest push · ${rel(data.pushed_at)}`;
+    })).then((results) => {
+      const ok = results.filter((r) => r.status === 'fulfilled').length;
+      state.textContent = ok ? `live · ${ok}/${cards.length} repos` : 'offline · static fallback';
+    });
+  }
+</script>

@@ -1,0 +1,208 @@
+---
+// HealthDemo.astro —— HealthMonitor 血量監控互動模擬（純前端原型）
+// 模擬：畫面像素取樣 → 血量百分比 → 低於門檻觸發喝藥按鍵
+---
+
+<div class="hd" data-health-demo>
+  <div class="hd__bar">
+    <span class="mono">healthmonitor · live simulation</span>
+    <span class="hd__status mono" data-hd-status><i aria-hidden="true"></i>MONITORING</span>
+  </div>
+
+  <div class="hd__stage">
+    <div class="hd__orb" aria-hidden="true">
+      <div class="hd__orb-fill" data-hd-orb></div>
+      <span class="hd__orb-num mono" data-hd-num>100</span>
+    </div>
+
+    <div class="hd__side">
+      <div class="hd__row mono"><span>HP</span><strong data-hd-hp>100%</strong></div>
+      <div class="hd__track" role="img" aria-label="模擬血條">
+        <div class="hd__fill" data-hd-fill></div>
+        <div class="hd__threshold" data-hd-threshold-line></div>
+      </div>
+      <div class="hd__row mono hd__row--dim">
+        <span>threshold <b data-hd-threshold-label>45%</b></span>
+        <span data-hd-sample>pixel sample · ok</span>
+      </div>
+
+      <div class="hd__keys" aria-hidden="true">
+        <kbd data-hd-key="1">1</kbd><kbd data-hd-key="2">2</kbd><kbd data-hd-key="3">3</kbd>
+        <span class="mono hd__key-note" data-hd-note>waiting for trigger…</span>
+      </div>
+
+      <label class="hd__slider mono">
+        觸發門檻
+        <input type="range" min="15" max="80" value="45" step="5" data-hd-slider aria-label="觸發門檻百分比" />
+      </label>
+
+      <div class="hd__actions">
+        <button class="btn btn--primary btn--sm" type="button" data-hd-attack>模擬受擊</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-hd-auto aria-pressed="true">自動戰鬥：開</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-hd-reset>重置</button>
+      </div>
+    </div>
+  </div>
+
+  <ol class="hd__log mono" data-hd-log aria-live="polite">
+    <li><span>boot</span> pixel region locked · client-area coords</li>
+  </ol>
+</div>
+
+<style>
+  .hd { border: var(--bw) solid var(--line); border-radius: var(--r-sm); background: var(--panel); overflow: hidden; }
+  .hd__bar {
+    display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap;
+    padding: var(--sp-3) var(--sp-4); background: var(--panel-2);
+    border-bottom: var(--bw) solid var(--line);
+    font-size: var(--fs-3xs); letter-spacing: var(--tracking-mono); color: var(--ink-3); text-transform: uppercase;
+  }
+  .hd__status { color: var(--signal); display: inline-flex; align-items: center; gap: var(--sp-2); }
+  .hd__status i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px var(--signal); animation: hd-pulse 1.6s ease-in-out infinite; }
+  .hd__status.is-alert { color: var(--amber); }
+  .hd__status.is-alert i { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  @keyframes hd-pulse { 50% { opacity: .35; } }
+
+  .hd__stage { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-6); padding: var(--sp-6); align-items: center; }
+  .hd__orb {
+    position: relative; width: 148px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    border: 2px solid var(--line-strong); background: radial-gradient(circle at 35% 25%, #26313d, #0a0e13 70%);
+    box-shadow: inset 0 0 34px rgba(0,0,0,.75), 0 0 0 6px rgba(74,227,176,.04);
+    justify-self: center;
+  }
+  .hd__orb-fill {
+    position: absolute; inset-inline: 0; bottom: 0; height: 100%;
+    background: linear-gradient(180deg, #ff8a7a, #d93b3b 55%, #8f1d24);
+    transition: height .55s var(--ease);
+  }
+  .hd__orb-fill::before {
+    content: ""; position: absolute; inset: -12px -30% auto; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,.28); animation: hd-wave 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes hd-wave { from { transform: translateX(-8px) rotate(-2deg); } to { transform: translateX(8px) rotate(2deg); } }
+  .hd__orb-num {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: var(--fs-2xl); font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7);
+  }
+
+  .hd__row { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); }
+  .hd__row strong { color: var(--ink); font-size: var(--fs-md); }
+  .hd__row--dim { color: var(--ink-3); font-size: var(--fs-3xs); letter-spacing: var(--tracking-wide); }
+  .hd__row--dim b { color: var(--amber); }
+  .hd__track { position: relative; height: 16px; margin: var(--sp-2) 0; background: var(--bg-sunk); border: var(--bw) solid var(--line); overflow: hidden; }
+  .hd__fill { height: 100%; width: 100%; background: linear-gradient(90deg, #8f1d24, #d93b3b, #ff8a7a); transition: width .55s var(--ease); }
+  .hd__threshold { position: absolute; top: -2px; bottom: -2px; left: 45%; width: 2px; background: var(--amber); box-shadow: 0 0 8px var(--amber); transition: left .2s var(--ease); }
+
+  .hd__keys { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0; flex-wrap: wrap; }
+  .hd__keys kbd {
+    font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--ink-2);
+    border: var(--bw) solid var(--line-strong); border-bottom-width: 3px; border-radius: var(--r-sm);
+    padding: 6px 12px; background: var(--panel-2); transition: all .15s var(--ease);
+  }
+  .hd__keys kbd.is-pressed { color: var(--ink-invert); background: var(--signal); border-color: var(--signal); transform: translateY(2px); box-shadow: 0 0 18px rgba(74,227,176,.55); }
+  .hd__key-note { color: var(--ink-3); font-size: var(--fs-3xs); letter-spacing: var(--tracking-wide); }
+
+  .hd__slider { display: flex; align-items: center; gap: var(--sp-3); color: var(--ink-2); font-size: var(--fs-xs); margin-bottom: var(--sp-4); }
+  .hd__slider input { flex: 1; accent-color: var(--amber); min-height: 32px; }
+  .hd__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+  .hd__log {
+    margin: 0; padding: var(--sp-3) var(--sp-4); list-style: none;
+    border-top: var(--bw) solid var(--line-soft); background: var(--bg-sunk);
+    font-size: var(--fs-3xs); letter-spacing: var(--tracking-wide); color: var(--ink-3);
+    min-height: 76px;
+  }
+  .hd__log li { padding: 2px 0; animation: hd-in .3s var(--ease); }
+  .hd__log span { color: var(--signal-dim); margin-right: var(--sp-2); }
+  .hd__log li.is-warn span { color: var(--amber); }
+  @keyframes hd-in { from { opacity: 0; transform: translateY(4px); } }
+
+  @media (max-width: 767px) {
+    .hd__stage { grid-template-columns: 1fr; padding: var(--sp-5); }
+    .hd__orb { width: 124px; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector('[data-health-demo]');
+  if (root) {
+    const $ = (s) => root.querySelector(s);
+    const fill = $('[data-hd-fill]'), orb = $('[data-hd-orb]'), num = $('[data-hd-num]');
+    const hpLabel = $('[data-hd-hp]'), status = $('[data-hd-status]'), note = $('[data-hd-note]');
+    const log = $('[data-hd-log]'), slider = $('[data-hd-slider]');
+    const line = $('[data-hd-threshold-line]'), tLabel = $('[data-hd-threshold-label]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hp = 100, threshold = 45, auto = !reduced, cooldown = false, timer = null;
+
+    const say = (tag, text, warn = false) => {
+      const li = document.createElement('li');
+      if (warn) li.className = 'is-warn';
+      li.innerHTML = `<span>${tag}</span>`;
+      li.append(text);
+      log.prepend(li);
+      while (log.children.length > 3) log.lastChild.remove();
+    };
+    const render = () => {
+      const v = Math.max(0, Math.min(100, Math.round(hp)));
+      fill.style.width = v + '%'; orb.style.height = v + '%';
+      num.textContent = v; hpLabel.textContent = v + '%';
+      status.classList.toggle('is-alert', v <= threshold);
+      status.lastChild.textContent = v <= threshold ? 'TRIGGERED' : 'MONITORING';
+    };
+    const pressKey = () => {
+      const key = root.querySelector('[data-hd-key="1"]');
+      key.classList.add('is-pressed');
+      note.textContent = 'SendInput → key 1 (flask)';
+      setTimeout(() => key.classList.remove('is-pressed'), 420);
+    };
+    const check = () => {
+      render();
+      if (hp <= threshold && !cooldown) {
+        cooldown = true;
+        pressKey();
+        say('trigger', `hp ${Math.round(hp)}% ≤ ${threshold}% → flask key sent`, true);
+        setTimeout(() => {
+          hp = Math.min(100, hp + 42);
+          say('recover', `flask applied · hp back to ${Math.round(hp)}%`);
+          render();
+          setTimeout(() => { cooldown = false; }, 900);
+        }, 650);
+      }
+    };
+    const hit = (amount) => {
+      hp = Math.max(8, hp - amount);
+      say('sample', `damage detected · hp ${Math.round(hp)}%`);
+      check();
+    };
+    const schedule = () => {
+      clearInterval(timer);
+      if (auto) timer = setInterval(() => hit(6 + Math.random() * 13), 2100);
+    };
+
+    $('[data-hd-attack]').addEventListener('click', () => hit(14 + Math.random() * 16));
+    $('[data-hd-reset]').addEventListener('click', () => {
+      hp = 100; cooldown = false; note.textContent = 'waiting for trigger…';
+      say('reset', 'simulation reset · hp 100%'); render();
+    });
+    const autoBtn = $('[data-hd-auto]');
+    const syncAuto = () => {
+      autoBtn.textContent = `自動戰鬥：${auto ? '開' : '關'}`;
+      autoBtn.setAttribute('aria-pressed', String(auto));
+      schedule();
+    };
+    autoBtn.addEventListener('click', () => { auto = !auto; syncAuto(); });
+    slider.addEventListener('input', () => {
+      threshold = Number(slider.value);
+      line.style.left = threshold + '%';
+      tLabel.textContent = threshold + '%';
+      check();
+    });
+
+    // 只在 demo 進入畫面時跑自動戰鬥，省電也避免背景亂跳
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) schedule(); else clearInterval(timer);
+    }, { threshold: 0.25 }).observe(root);
+
+    render(); syncAuto();
+  }
+</script>
