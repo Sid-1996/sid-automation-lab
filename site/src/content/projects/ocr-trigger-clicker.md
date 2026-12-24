@@ -2,7 +2,7 @@
 slug: ocr-trigger-clicker
 title: "OCR Trigger Clicker"
 shortTitle: "OCR Trigger Clicker"
-order: 5
+order: 4
 version: "0.4.8"
 releaseDate: "2026-10-24"
 license: external
@@ -54,7 +54,7 @@ screenshots:
     height: 1080
 ---
 
-OCR Trigger Clicker 是六個專案中唯一住在獨立網站的一個，目前版本 v0.4.8。
+OCR Trigger Clicker 住在獨立網站，目前版本 v0.4.8，也是本站最早收錄的站外專站專案之一。
 
 它把「看到某段文字就做某件事」這類需求交給不需要寫程式的人：
 按 F9 錄一次操作就會自動轉成規則，之後在介面上微調觸發條件與點擊位置即可。

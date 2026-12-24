@@ -8,11 +8,16 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SignalPanel from '../components/SignalPanel.astro';
 import ProjectRow from '../components/ProjectRow.astro';
 import TerminalBlock from '../components/TerminalBlock.astro';
+import HealthDemo from '../components/HealthDemo.astro';
+import GitHubLive from '../components/GitHubLive.astro';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.slice(0, 3);
+// 精選顯示順序與全站 order 解耦：壓槍在全站排最後，但精選列也保留並排最後
+const featuredIds = ['poe2-toolbox', 'aethergazer-semiauto', 'ocr-trigger-clicker', 'sidallfps'];
+const featured = featuredIds.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
+const openCount = projects.filter((p) => p.data.license !== 'commercial').length;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,16 +40,21 @@ const jsonLd = {
   <SiteHeader slot="header" navKey="home" />
 
   <!-- ===== HERO ===== -->
-  <section class="hero">
+  <section class="hero" data-hero>
     <div class="hero__grid" aria-hidden="true"></div>
+    <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+    <div class="hero__glow" aria-hidden="true"></div>
     <div class="shell hero__inner">
       <div class="hero__copy">
-        <p class="hero__eyebrow mono">personal automation lab</p>
+        <p class="hero__eyebrow mono"><span class="hero__dot" aria-hidden="true"></span>personal automation lab · system online</p>
         <h1 class="hero__title">個人自動化<br />學習實驗室</h1>
+        <p class="hero__rotator mono" aria-label="核心技術：圖像辨識、模擬輸入、OCR 觸發、血量監控">
+          <span aria-hidden="true">&gt; now building&nbsp;</span><span class="hero__word" data-rotator aria-hidden="true">圖像辨識</span><span class="hero__caret" aria-hidden="true"></span>
+        </p>
         <div class="hero__rule" aria-hidden="true"></div>
         <p class="hero__lede">
           一邊學習、一邊打造以<strong>圖像辨識</strong>與<strong>模擬輸入</strong>為核心的半自動減負工具。
-          六個公開專案，每個都寫明它能幫忙做什麼、用的技術，以及該到哪裡取得。
+          {projects.length} 個公開專案，每個都寫明它能幫忙做什麼、用的技術，以及該到哪裡取得。
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href={u('/projects.html')}>
@@ -53,7 +63,7 @@ const jsonLd = {
           <a class="btn btn--ghost" href="#principle">開發理念</a>
         </div>
         <dl class="hero__readout">
-          <div><dt class="mono">公開專案</dt><dd class="mono">06</dd></div>
+          <div><dt class="mono">公開專案</dt><dd class="mono">{String(projects.length).padStart(2, '0')}</dd></div>
           <div><dt class="mono">技術領域</dt><dd class="mono">AHK / PY / C#</dd></div>
           <div><dt class="mono">授權模式</dt><dd class="mono">OSS + 商業</dd></div>
         </dl>
@@ -68,11 +78,11 @@ const jsonLd = {
   <!-- ===== 精選專案 ===== -->
   <section class="section section--tight">
     <div class="shell">
-      <header class="section__head">
+      <header class="section__head" data-reveal>
         <p class="section__eyebrow">featured modules</p>
         <h2 class="section__title">精選專案</h2>
         <p class="section__lede">
-          三個最能代表本站技術取向的專案。全部六個專案與版本、授權、下載入口都在專案頁。
+          四個最能代表本站技術取向的專案。全部 {projects.length} 個專案與版本、授權、下載入口都在專案頁。
         </p>
       </header>
 
@@ -88,52 +98,71 @@ const jsonLd = {
     </div>
   </section>
 
+  <!-- ===== 互動 Demo + GitHub 即時訊號 ===== -->
+  <section class="section section--tight" id="demo">
+    <div class="shell">
+      <header class="section__head" data-reveal>
+        <p class="section__eyebrow">interactive demo</p>
+        <h2 class="section__title">血量低於門檻時，工具做什麼？</h2>
+        <p class="section__lede">
+          《流亡黯道》工具箱的血魔監控用 Windows Graphics Capture 截取遊戲視窗的指定區域
+          （視窗被遮擋也能分析，但只有遊戲在前景才會送出按鍵），再以 HSV 色彩判斷血球與魔球
+          由下往上的填充高度、換算百分比，依多組門檻、按鍵與冷卻設定觸發補給。
+          下面是簡化模擬：不讀畫面、不送按鍵到遊戲，只重現「低於門檻→觸發→冷卻」的決策。
+          拉動門檻或按下模擬受擊即可試。
+        </p>
+      </header>
+      <div data-reveal><HealthDemo /></div>
+      <div class="demo__gh" data-reveal><GitHubLive /></div>
+    </div>
+  </section>
+
   <!-- ===== 技術棧 ===== -->
   <section class="section section--panel">
     <div class="shell">
-      <header class="section__head">
+      <header class="section__head" data-reveal>
         <p class="section__eyebrow">tech stack</p>
         <h2 class="section__title">技術棧</h2>
         <p class="section__lede">以下是公開專案實際使用的技術，不是未來功能藍圖。</p>
       </header>
 
       <div class="stack">
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">AutoHotkey v2</h3>
           <p>系統層按鍵／滑鼠／像素偵測，遊戲輔助腳本主力。</p>
           <span class="tag mono">AHK</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">Python 3.13</h3>
           <p>進階影像處理與 GUI（uv 管理）。</p>
           <span class="tag mono">PY</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">PySide6 / PyQt6</h3>
           <p>工具箱與 OCR 觸發工具的桌面 GUI 框架。</p>
           <span class="tag mono">GUI</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">RapidOCR + ONNX</h3>
           <p>OCR 辨識引擎（繁中預設模型，另有英文專用模型）。</p>
           <span class="tag mono">OCR</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">OpenCV</h3>
           <p>形狀比對／圖像模板比對（matchTemplate + NMS）。</p>
           <span class="tag mono">CV</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">pynput / Frida</h3>
           <p>前景 SendInput 與後台注入輸入（另有混合模式）。</p>
           <span class="tag mono">IO</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">C# / WPF</h3>
           <p>壓槍腳本 SidAllFPS 的桌面介面（.NET 10 x64）。</p>
           <span class="tag mono">C#</span>
         </article>
-        <article class="stack__item">
+        <article class="stack__item" data-reveal>
           <h3 class="mono">視窗比例座標</h3>
           <p>跨解析度設計（0~1 比值）。</p>
           <span class="tag mono">COORD</span>
@@ -178,7 +207,7 @@ const jsonLd = {
             如果這些 Automation / OCR 研究專案對你有幫助，歡迎支持後續開發與維護。
           </p>
           <p class="lede">
-            六個公開專案中，五個為公開授權、免費取用。贊助不是使用條件，而是你覺得這些工具值得被繼續維護下去。
+            {projects.length} 個公開專案中，{openCount} 個為公開授權、免費取用。贊助不是使用條件，而是你覺得這些工具值得被繼續維護下去。
           </p>
           <div class="sup__actions">
             <a class="btn btn--primary" href={u('/sponsor.html')}>
@@ -205,7 +234,7 @@ const jsonLd = {
   <!-- ===== 聯絡作者 ===== -->
   <section class="section" id="contact">
     <div class="shell">
-      <header class="section__head">
+      <header class="section__head" data-reveal>
         <p class="section__eyebrow">contact</p>
         <h2 class="section__title">聯絡作者</h2>
         <p class="section__lede">
@@ -214,17 +243,17 @@ const jsonLd = {
       </header>
 
       <div class="ct">
-        <a class="ct__card" href="https://www.facebook.com/talksometingshit/" target="_blank" rel="noopener noreferrer">
+        <a class="ct__card" data-reveal data-tilt href="https://www.facebook.com/talksometingshit/" target="_blank" rel="noopener noreferrer">
           <span class="ct__kind mono">facebook</span>
           <span class="ct__name">Facebook 粉絲專頁：Sid</span>
           <span class="ct__desc">留言或私訊，最快的聯絡方式。授權啟用也走這個管道。</span>
         </a>
-        <a class="ct__card" href="https://www.dailymotion.com/user/SoloSid" target="_blank" rel="noopener noreferrer">
+        <a class="ct__card" data-reveal data-tilt href="https://www.dailymotion.com/user/SoloSid" target="_blank" rel="noopener noreferrer">
           <span class="ct__kind mono">youtube</span>
           <span class="ct__name">YouTube 頻道：SoloSid</span>
           <span class="ct__desc">操作示範與工具更新紀錄。</span>
         </a>
-        <a class="ct__card" href="https://docs.google.com/forms/d/e/1FAIpQLSdk7p6XQXcX0z5ls7DMlEIzy0aj43MrnUOYviH9Taum4J68Bg/viewform" target="_blank" rel="noopener noreferrer">
+        <a class="ct__card" data-reveal data-tilt href="https://docs.google.com/forms/d/e/1FAIpQLSdk7p6XQXcX0z5ls7DMlEIzy0aj43MrnUOYviH9Taum4J68Bg/viewform" target="_blank" rel="noopener noreferrer">
           <span class="ct__kind mono">form</span>
           <span class="ct__name">Google 表單</span>
           <span class="ct__desc">結構化的問題回報表單，適合回報異常與細節。</span>
@@ -234,11 +263,130 @@ const jsonLd = {
   </section>
 
   <SiteFooter slot="footer" />
+
+  <script>
+    document.documentElement.classList.add('js');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = matchMedia('(pointer: fine)').matches;
+
+    /* ---- 捲動進場 ---- */
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    revealEls.forEach((el, i) => el.style.setProperty('--reveal-delay', `${(i % 4) * 70}ms`));
+    if (reduced || !('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('is-in'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      revealEls.forEach((el) => io.observe(el));
+    }
+
+    /* ---- 卡片 tilt + 游標光暈 ---- */
+    if (finePointer && !reduced) {
+      document.querySelectorAll('[data-tilt]').forEach((el) => {
+        el.addEventListener('pointermove', (ev) => {
+          const r = el.getBoundingClientRect();
+          const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+          el.style.setProperty('--mx', `${x * 100}%`);
+          el.style.setProperty('--my', `${y * 100}%`);
+          el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 3.2}deg) rotateY(${(x - 0.5) * 3.2}deg)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+
+    /* ---- Hero：游標光暈跟隨 ---- */
+    const hero = document.querySelector('[data-hero]');
+    if (hero && finePointer && !reduced) {
+      hero.addEventListener('pointermove', (ev) => {
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--gx', `${ev.clientX - r.left}px`);
+        hero.style.setProperty('--gy', `${ev.clientY - r.top}px`);
+      });
+    }
+
+    /* ---- Hero：文字輪播（打字機） ---- */
+    const wordEl = document.querySelector('[data-rotator]');
+    if (wordEl && !reduced) {
+      const words = ['圖像辨識', '模擬輸入', 'OCR 觸發點擊', '血量監控', '後座力補償', '節拍判定'];
+      let wi = 0, ci = words[0].length, deleting = false;
+      const tick = () => {
+        const word = words[wi];
+        ci += deleting ? -1 : 1;
+        wordEl.textContent = word.slice(0, Math.max(0, ci));
+        let delay = deleting ? 42 : 96;
+        if (!deleting && ci === word.length) { deleting = true; delay = 1700; }
+        else if (deleting && ci === 0) { deleting = false; wi = (wi + 1) % words.length; delay = 320; }
+        setTimeout(tick, delay);
+      };
+      setTimeout(tick, 1700);
+    }
+
+    /* ---- Hero：訊號粒子 canvas（低密度、離屏暫停） ---- */
+    const canvas = document.querySelector('[data-hero-canvas]');
+    if (canvas && !reduced) {
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, pts = [], raf = 0, running = false;
+      const resize = () => {
+        const r = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        w = r.width; h = r.height;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const n = Math.min(64, Math.floor(w / 22));
+        pts = Array.from({ length: n }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28,
+          r: Math.random() * 1.6 + .6,
+        }));
+      };
+      const frame = () => {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(74,227,176,.55)'; ctx.fill();
+        }
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < 130 * 130) {
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(74,227,176,${(1 - d2 / 16900) * .16})`; ctx.stroke();
+          }
+        }
+        if (running) raf = requestAnimationFrame(frame);
+      };
+      resize();
+      addEventListener('resize', resize, { passive: true });
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !running) { running = true; frame(); }
+        else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
+      }).observe(canvas);
+    }
+  </script>
 </BaseLayout>
 
 <style>
   /* ---------- HERO ---------- */
   .hero { position: relative; overflow: hidden; border-bottom: var(--bw) solid var(--line); }
+  .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .8; }
+  .hero__glow {
+    position: absolute; width: 560px; height: 560px; border-radius: 50%; pointer-events: none;
+    left: var(--gx, 72%); top: var(--gy, 18%); translate: -50% -50%;
+    background: radial-gradient(circle, rgba(74,227,176,.13), rgba(74,227,176,.04) 42%, transparent 68%);
+    transition: left .35s var(--ease), top .35s var(--ease);
+  }
+  .hero__dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: var(--sp-2);
+    background: var(--signal); box-shadow: 0 0 10px var(--signal); animation: hero-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes hero-pulse { 50% { opacity: .3; } }
+  .hero__rotator { margin: var(--sp-4) 0 0; color: var(--ink-3); font-size: var(--fs-xs); letter-spacing: var(--tracking-wide); min-height: 1.7em; }
+  .hero__word { color: var(--signal); }
+  .hero__caret { display: inline-block; width: 8px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--signal); animation: hero-pulse 1s steps(1) infinite; }
+  .demo__gh { margin-top: var(--sp-5); }
   .hero__grid {
     position: absolute; inset: 0; pointer-events: none;
     background-image:
@@ -321,11 +469,22 @@ const jsonLd = {
     gap: var(--bw); background: var(--line); border: var(--bw) solid var(--line);
   }
   .ct__card {
+    position: relative; overflow: hidden;
     background: var(--panel); padding: var(--sp-5);
     display: flex; flex-direction: column; gap: var(--sp-2);
-    text-decoration: none; transition: background var(--dur-fast) var(--ease);
+    text-decoration: none; transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-base) var(--ease);
   }
-  .ct__card:hover { background: var(--panel-2); }
+  /* gloss：與專案列同源的雙層 spotlight（tilt JS 已寫入 --mx/--my） */
+  .ct__card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background:
+      radial-gradient(170px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.10), transparent 70%),
+      radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(74,227,176,.13), transparent 65%);
+    transition: opacity var(--dur-base) var(--ease);
+  }
+  .ct__card:hover::before { opacity: 1; }
+  .ct__card > * { position: relative; }
+  .ct__card:hover { background: var(--panel-2); box-shadow: inset 0 1px 0 var(--gloss-top), var(--glow-signal); }
   .ct__kind {
     font-size: var(--fs-3xs); letter-spacing: var(--tracking-mono);
     text-transform: uppercase; color: var(--signal-dim);

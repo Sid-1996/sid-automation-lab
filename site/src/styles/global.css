@@ -144,6 +144,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 按鈕 ---------- */
 .btn {
+  position: relative; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
   min-height: 44px;
   padding: var(--sp-3) var(--sp-5);
@@ -156,12 +157,27 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease),
               border-color var(--dur-fast) var(--ease),
-              color var(--dur-fast) var(--ease);
+              color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-base) var(--ease);
 }
-.btn--primary { background: var(--signal); color: var(--ink-invert); font-weight: 700; }
-.btn--primary:hover { background: #6af0c4; color: var(--ink-invert); }
-.btn--ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
-.btn--ghost:hover { border-color: var(--signal); color: var(--signal); }
+/* gloss：主按鈕縱向漸層＋頂緣高光，hover 時 sheen 自左掃至右 */
+.btn--primary {
+  background: linear-gradient(180deg, #7dffd4 0%, var(--signal) 55%, #2fd69a 100%);
+  color: var(--ink-invert); font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--gloss-btn-top), inset 0 -1px 0 rgba(0, 0, 0, .14);
+}
+.btn--primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--sheen); transform: translateX(-130%);
+  transition: transform .65s var(--ease);
+}
+.btn--primary:hover {
+  background: linear-gradient(180deg, #95ffdc 0%, #6af0c4 55%, #3fe0a8 100%);
+  color: var(--ink-invert); box-shadow: inset 0 1px 0 var(--gloss-btn-top), inset 0 -1px 0 rgba(0, 0, 0, .12), var(--glow-signal);
+}
+.btn--primary:hover::after { transform: translateX(130%); }
+.btn--ghost { background: var(--glass); color: var(--ink); border-color: var(--line-strong); -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); }
+.btn--ghost:hover { border-color: var(--signal); color: var(--signal); box-shadow: inset 0 1px 0 var(--gloss-top), var(--glow-signal); }
 .btn--term {
   background: transparent; color: var(--signal);
   border-color: var(--signal-dim); padding-inline: var(--sp-4);
@@ -221,6 +237,15 @@ button { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; min-height: 44px;
 }
 .footer__nav a:hover { color: var(--signal); }
+
+/* ---------- 捲動進場（JS 加上 .is-in；無 JS 時內容直接可見） ---------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---------- 響應式 ---------- */
 @media (max-width: 1023px) {

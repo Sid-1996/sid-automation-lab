@@ -2,7 +2,7 @@
 slug: sidallfps
 title: "通用壓槍腳本（SidAllFPS）"
 shortTitle: "通用壓槍腳本 SidAllFPS"
-order: 2
+order: 9
 version: "1.2.1"
 releaseDate: "2026-11-09"
 license: commercial

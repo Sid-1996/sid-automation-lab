@@ -6,8 +6,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TerminalBlock from '../components/TerminalBlock.astro';
+import { getCollection } from 'astro:content';
 import '../styles/tokens.css';
 import '../styles/global.css';
+
+const allProjects = await getCollection('projects');
+const openCount = allProjects.filter((p) => p.data.license !== 'commercial').length;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -45,7 +49,7 @@ const jsonLd = {
           如果這些 Automation / OCR 研究專案對你有幫助，歡迎支持後續開發與維護。
         </p>
         <p class="sp__sub">
-          本站六個公開專案中，五個為公開授權、免費取用。贊助不是使用條件，
+          本站 {allProjects.length} 個公開專案中，{openCount} 個為公開授權、免費取用。贊助不是使用條件，
           而是你覺得這些工具值得被繼續維護下去。
         </p>
       </div>
